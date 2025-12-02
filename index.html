@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Seleção de Cartórios e Varas</title>
+  <style>
+    :root {
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --indigo-800: #3730a3;
+      --indigo-900: #312e81;
+      --blue-50: #eff6ff;
+      --white: #ffffff;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-500: #6b7280;
+      --shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    /* Layout */
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, var(--blue-50), var(--indigo-100));
+      min-height: 100vh;
+      color: #0f172a;
+    }
+    .container {
+      max-width: 64rem; /* ~max-w-4xl */
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* Card */
+    .card {
+      background: var(--white);
+      border-radius: 0.75rem;
+      box-shadow: var(--shadow);
+      padding: 2rem;
+    }
+
+    /* Typography */
+    h1 {
+      text-align: center;
+      color: var(--indigo-900);
+      margin: 0 0 2rem 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+    h2 {
+      color: var(--indigo-800);
+      margin: 0 0 1rem 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+    .muted {
+      color: var(--gray-500);
+      font-size: 0.9rem;
+    }
+
+    /* Input */
+    .input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--gray-300);
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus {
+      border-color: var(--indigo-600);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    /* Options list */
+    .options {
+      margin-top: 1rem;
+      border: 1px solid var(--gray-200);
+      border-radius: 0.5rem;
+      max-height: 20rem;
+      overflow: auto;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--gray-200);
+      cursor: pointer;
+      user-select: none;
+    }
+    .option:last-child {
+      border-bottom: none;
+    }
+    .option:hover {
+      background: var(--indigo-50);
+    }
+    .option input {
+      width: 1rem;
+      height: 1rem;
+      accent-color: var(--indigo-600);
+      cursor: pointer;
+    }
+    .no-results {
+      padding: 1rem;
+      color: var(--gray-500);
+      text-align: center;
+    }
+
+    /* Selected chips */
+    .selected-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: var(--indigo-50);
+      border-radius: 0.5rem;
+    }
+    .selected-title {
+      color: var(--indigo-700);
+      margin: 0 0 0.5rem 0;
+      font-weight: 600;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.75rem;
+      background: var(--indigo-600);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+    .chip button {
+      background: transparent;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 0;
+    }
+
+    /* Utility */
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Seleção de Cartórios e Varas</h1>
+
+    <section class="card" aria-labelledby="titulo-selecao">
+      <h2 id="titulo-selecao">Selecione os cartórios e varas</h2>
+      <label for="search" class="muted">Pesquisar cartórios e varas...</label>
+      <input id="search" class="input" type="text" placeholder="Pesquisar cartórios e varas..." />
+
+      <div id="options" class="options" role="listbox" aria-multiselectable="true"></div>
+
+      <div id="selectedBox" class="selected-box" style="display:none;">
+        <p id="selectedTitle" class="selected-title"></p>
+        <div id="chips" class="chips"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Dados (equivalente ao array cartorios do React)
+    const cartorios = [
+      '1ª Vara Cível',
+      '2ª Vara Cível',
+      '3ª Vara Cível',
+      '4ª Vara Cível',
+      '1ª Vara Criminal',
+      '2ª Vara Criminal',
+      '3ª Vara Criminal',
+      '1ª Vara da Família',
+      '2ª Vara da Família',
+      '3ª Vara da Família',
+      '1ª Vara da Fazenda Pública',
+      '2ª Vara da Fazenda Pública',
+      '2ª Vara do Consumidor',
+      '3ª Vara do Consumidor',
+      '4ª Vara do Consumidor',
+      '1ª Vara de Execução Penal',
+      '2ª Vara de Execução Penal',
+      '3ª Vara de Execução Penal',
+      '4ª Vara de Execução Penal',
+      '1ª Vara do Trabalho',
+      '2ª Vara do Trabalho',
+      '3ª Vara do Trabalho',
+      '1ª Vara da Infância e Juventude',
+      '2ª Vara da Infância e Juventude',
+      '1ª Vara de Registros Públicos',
+      '2ª Vara de Registros Públicos',
+      'Vara de Sucessões',
+      'Vara de Falências e Recuperações Judiciais',
+      'Vara do Tribunal do Júri',
+      'Vara de Violência Doméstica',
+    ];
+
+    // Estado
+    const selected = new Set();
+
+    // Referências
+    const searchInput = document.getElementById('search');
+    const optionsEl = document.getElementById('options');
+    const selectedBoxEl = document.getElementById('selectedBox');
+    const selectedTitleEl = document.getElementById('selectedTitle');
+    const chipsEl = document.getElementById('chips');
+
+    // Renderização
+    function renderOptions(list) {
+      optionsEl.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'no-results';
+        empty.textContent = 'Nenhum resultado encontrado.';
+        optionsEl.appendChild(empty);
+        return;
+      }
+
+      list.forEach((label, idx) => {
+        const id = `opt-${idx}-${label.replace(/\W+/g, '-')}`;
+        const row = document.createElement('label');
+        row.className = 'option';
+        row.setAttribute('role', 'option');
+        row.setAttribute('aria-selected', selected.has(label) ? 'true' : 'false');
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.id = id;
+        checkbox.checked = selected.has(label);
+        checkbox.addEventListener('change', (e) => {
+          if (e.target.checked) {
+            selected.add(label);
+          } else {
+            selected.delete(label);
+          }
+          renderSelected();
+          // Atualiza atributo de acessibilidade
+          row.setAttribute('aria-selected', e.target.checked ? 'true' : 'false');
+        });
+
+        const span = document.createElement('span');
+        span.textContent = label;
+
+        row.appendChild(checkbox);
+        row.appendChild(span);
+        optionsEl.appendChild(row);
+      });
+    }
+
+    function renderSelected() {
+      const arr = Array.from(selected);
+      if (arr.length === 0) {
+        selectedBoxEl.style.display = 'none';
+        chipsEl.innerHTML = '';
+        selectedTitleEl.textContent = '';
+        return;
+      }
+
+      selectedBoxEl.style.display = 'block';
+      selectedTitleEl.textContent = `Selecionados (${arr.length}):`;
+      chipsEl.innerHTML = '';
+
+      arr.forEach((label) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = label;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.setAttribute('aria-label', `Remover ${label}`);
+        removeBtn.textContent = '×';
+        removeBtn.addEventListener('click', () => {
+          selected.delete(label);
+          // Sincroniza checkbox correspondente se ainda está na lista visível
+          const allOptions = optionsEl.querySelectorAll('.option');
+          allOptions.forEach((opt) => {
+            const span = opt.querySelector('span');
+            const input = opt.querySelector('input[type="checkbox"]');
+            if (span && span.textContent === label && input) {
+              input.checked = false;
+              opt.setAttribute('aria-selected', 'false');
+            }
+          });
+          renderSelected();
+        });
+
+        chip.appendChild(removeBtn);
+        chipsEl.appendChild(chip);
+      });
+    }
+
+    // Filtro de busca
+    function applyFilter() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = cartorios.filter((c) => c.toLowerCase().includes(q));
+      renderOptions(filtered);
+    }
+
+    // Inicialização
+    renderOptions(cartorios);
+    renderSelected();
+    searchInput.addEventListener('input', applyFilter);
+  </script>
+</body>
+</html>
+
